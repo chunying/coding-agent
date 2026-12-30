@@ -1,0 +1,10 @@
+services:
+  main:
+    image: chuang/coding-agent
+    pull_policy: never
+    build: ./docker
+    restart: no
+    env_file:
+      - ./.env
+    volumes:
+      - ./home:${_HOME}
