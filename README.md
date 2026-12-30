@@ -1,8 +1,10 @@
 # coding-agent
 
-A Docker environment for running terminal coding agents. The container runs as
-a user with your own username, UID, GID, and home path, but it only sees the
-`home/` directory of this repository, not your real home directory.
+An isolated Docker runtime for coding agents: Claude Code, Codex, and OpenCode.
+
+The container runs as a user with your own username, UID, GID, and home path,
+but it only sees the `home/` directory of this repository, not your real home
+directory.
 
 ## What's inside
 
