@@ -96,6 +96,14 @@ sh ./run1.sh my-project
 
 If the directory doesn't exist, the shell starts in your home directory instead.
 
+### Using sudo
+
+`sudo` asks for your container user's password. The default is `agentuser`.
+
+To change it in a running container, run `passwd`. The change is lost when the
+container is removed. To change the default, edit the `openssl passwd` line in
+`docker/launch.sh` and rebuild the image.
+
 ## Files and persistence
 
 - `working/` is mounted as your home directory in the container. Put projects
@@ -126,7 +134,10 @@ To update the agents, rebuild without the cache: `docker compose build --no-cach
 
 ## Security notes
 
-- The user has passwordless `sudo` inside the container.
+- `sudo` inside the container requires a password, but the default (`agentuser`)
+  is public and also readable in `/launch.sh`, so it won't stop an agent that
+  tries to use it. Run `passwd` in each new container if you want `sudo` to be
+  restricted.
 - The container has normal network access.
 - Agents can modify or delete anything in `working/`, so keep backups or push your
   work to a remote.
