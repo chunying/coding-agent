@@ -18,7 +18,13 @@ fi
 
 if [ -t 0 ]; then
     echo "# Run in interactive mode"
-    cd "${_HOME}"
+    if [ -z "$1" ]; then
+        cd "${_HOME}"
+    elif [[ "$1" == /* ]]; then
+        cd "$1"
+    else
+        cd "${_HOME}/$1"
+    fi
     exec /bin/zsh -l
 else
     echo "# Run in non-interactive / background mode"

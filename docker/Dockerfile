@@ -35,8 +35,8 @@ RUN bash -lc 'npm install -g @anthropic-ai/claude-code'
 RUN bash -lc 'npm install -g @openai/codex'
 RUN bash -lc 'npm install -g @opencode/cli'
 
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod 755 /entrypoint.sh
+COPY launch.sh /launch.sh
+RUN chmod 755 /launch.sh
 
 ENTRYPOINT [ "/usr/bin/tini", "--" ]
-CMD [ "/entrypoint.sh" ]
+CMD [ "/launch.sh" ]
