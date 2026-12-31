@@ -8,8 +8,8 @@ cd "${_MYDIR}"
 _UID=`id -u`
 _GID=`id -g`
 
-docker run -it --rm -v "./home:${HOME}" \
+docker run -it --rm -v "./working:${HOME}" \
     -e "_USERNAME=${LOGNAME}" \
     -e "_USERID=${_UID}" \
     -e "_GROUPID=${_GID}" \
-    -e "_HOME=${HOME}" "${_IMAGENAME}"
+    -e "_HOME=${HOME}" "${_IMAGENAME}" /launch.sh "$@"

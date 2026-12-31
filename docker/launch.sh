@@ -21,9 +21,9 @@ if [ -t 0 ]; then
     if [ -z "$1" ]; then
         cd "${_HOME}"
     elif [[ "$1" == /* ]]; then
-        cd "$1"
+        cd "$1" || cd "${_HOME}"
     else
-        cd "${_HOME}/$1"
+        cd "${_HOME}/$1" || cd "${_HOME}"
     fi
     exec /bin/zsh -l
 else

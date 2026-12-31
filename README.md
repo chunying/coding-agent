@@ -3,7 +3,7 @@
 An isolated Docker runtime for coding agents: Claude Code, Codex, and OpenCode.
 
 The container runs as a user with your own username, UID, GID, and home path,
-but it only sees the `home/` directory of this repository, not your real home
+but it only sees the `working/` directory of this repository, not your real home
 directory.
 
 ## What's inside
@@ -50,7 +50,7 @@ Run these commands from the repository root.
    ```sh
    docker compose run -it --rm main
    # or (does not need .env)
-   sh ./launch.sh
+   sh ./run1.sh
    ```
 
 4. Inside the container, start an agent with `claude`, `codex`, or `opencode`,
@@ -65,35 +65,54 @@ Keep one container running in the background and attach shells to it as needed:
 docker compose up -d
 
 # open a shell (repeat for more shells)
-docker compose exec main /entrypoint.sh
+docker compose exec main /launch.sh
 
 # stop and remove the container
 docker compose down
 ```
 
-You can also open a shell with `docker exec -ti coding-agent-main-1 /entrypoint.sh`.
+You can also open a shell with `docker exec -ti coding-agent-main-1 /launch.sh`.
 That container name assumes the repository directory is called `coding-agent`.
 
-Use `/entrypoint.sh` rather than running `zsh` directly: it switches from root
+Use `/launch.sh` rather than running `zsh` directly: it switches from root
 to your user.
+
+### Starting in a specific directory
+
+`/launch.sh` takes one optional argument, the directory to start the shell in.
+A relative path is resolved from your home directory in the container, and an
+absolute path is used as is. Without an argument, the shell starts in your home
+directory.
+
+```sh
+# start in working/my-project
+docker compose exec main /launch.sh my-project
+
+# the same, in a one-off container
+docker compose run -it --rm main /launch.sh my-project
+# or
+sh ./run1.sh my-project
+```
+
+If the directory doesn't exist, the shell starts in your home directory instead.
 
 ## Files and persistence
 
-- `home/` is mounted as your home directory in the container. Put projects
-  there (e.g. `home/my-project`) so the agents can reach them. Its contents are
+- `working/` is mounted as your home directory in the container. Put projects
+  there (e.g. `working/my-project`) so the agents can reach them. Its contents are
   ignored by git.
 - Shell settings and agent logins and settings stored in the home directory
-  persist in `home/`. Treat it as sensitive, since it may contain credentials.
+  persist in `working/`. Treat it as sensitive, since it may contain credentials.
 - Anything outside the home directory, such as packages installed with `apt`,
   is lost when the container is removed. Add it to `docker/Dockerfile` to keep it.
 - Each new container copies the default files from `/etc/skel` (such as
-  `.bashrc` and `.profile`) into `home/` only if they don't exist there yet, so
+  `.bashrc` and `.profile`) into `working/` only if they don't exist there yet, so
   your customizations are kept. To restore a default, delete the file and start
   a new container.
 
 ## Configuration
 
-`gen-dot-env.sh` writes these variables to `.env`; `launch.sh` passes the same
+`gen-dot-env.sh` writes these variables to `.env`; `run1.sh` passes the same
 ones directly.
 
 | Variable    | Meaning                                       |
@@ -101,7 +120,7 @@ ones directly.
 | `_USERNAME` | User name created in the container            |
 | `_USERID`   | UID of that user                              |
 | `_GROUPID`  | GID of that user                              |
-| `_HOME`     | Home path, and mount point for `home/`        |
+| `_HOME`     | Home path, and mount point for `working/`     |
 
 To update the agents, rebuild without the cache: `docker compose build --no-cache`.
 
@@ -109,7 +128,7 @@ To update the agents, rebuild without the cache: `docker compose build --no-cach
 
 - The user has passwordless `sudo` inside the container.
 - The container has normal network access.
-- Agents can modify or delete anything in `home/`, so keep backups or push your
+- Agents can modify or delete anything in `working/`, so keep backups or push your
   work to a remote.
 
 ## License
